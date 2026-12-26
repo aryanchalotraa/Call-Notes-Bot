@@ -1,5 +1,5 @@
 // Side panel UI: wires transcription, Claude and email together.
-import { generateNotes, chat } from "./claude.js";
+import { generateNotes, chat, transcriptToText } from "./claude.js";
 import { micSupported, startMic, hasMicPermission, requestMicPermission } from "./transcription.js";
 import { notesToPlainText, parseRecipients, openGmailCompose, openMailto, sendWithGmailApi } from "./email.js";
 
@@ -16,7 +16,8 @@ $("openOptions").addEventListener("click", () => chrome.runtime.openOptionsPage(
 
 // ---------- storage ----------
 async function load() {
-  const s = await chrome.storage.local.get({ transcript: [], notes: null, chatHistory: [], captureMeet: false, defaultTo: "" });
+  const s = await chrome.storage.local.get({ transcript: [], notes: null, chatHistory: [], captureMeet: false, defaultTo: "", engine: "local" });
+  applyEngine(s.engine);
   state.transcript = s.transcript;
   state.notes = s.notes;
   state.chatHistory = s.chatHistory;
@@ -30,8 +31,20 @@ const saveTranscript = () => chrome.storage.local.set({ transcript: state.transc
 const saveNotes = () => chrome.storage.local.set({ notes: state.notes });
 const saveChat = () => chrome.storage.local.set({ chatHistory: state.chatHistory });
 
+// "local" = no API key: the transcript is saved to a file and Claude Code makes
+// the notes; "api" = the extension calls the Claude API itself.
+function applyEngine(engine) {
+  const local = engine !== "api";
+  $("apiGen").hidden = local;
+  $("localGen").hidden = !local;
+  $("chatLocalNote").hidden = !local;
+  $("chatForm").hidden = local;
+  $("chatLog").hidden = local;
+}
+
 // Meet captions are written to storage by the background worker.
 chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.engine) applyEngine(changes.engine.newValue);
   if (area === "local" && changes.transcript) {
     state.transcript = changes.transcript.newValue || [];
     renderTranscript();
@@ -133,7 +146,58 @@ $("clearBtn").addEventListener("click", () => {
 
 $("toNotes").addEventListener("click", () => {
   showTab("notes");
-  if (state.transcript.length && !state.notes) $("genBtn").click();
+  if (state.transcript.length && !state.notes && !$("apiGen").hidden) $("genBtn").click();
+});
+
+// ---------- save / copy transcript (for Claude Code) ----------
+function transcriptFileText() {
+  return `Call transcript, saved ${new Date().toLocaleString()}
+
+${transcriptToText(state.transcript)}
+`;
+}
+$("saveTranscript").addEventListener("click", async () => {
+  if (!state.transcript.length) { $("saveStatus").textContent = "The transcript is empty."; return; }
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  const name = `CallNotesBot/transcript-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.txt`;
+  const url = URL.createObjectURL(new Blob([transcriptFileText()], { type: "text/plain" }));
+  try {
+    await chrome.downloads.download({ url, filename: name, saveAs: false, conflictAction: "uniquify" });
+    $("saveStatus").textContent = `Saved to Downloads/${name}. Now tell Claude Code: “make notes from my last call”.`;
+  } catch (err) {
+    $("saveStatus").textContent = "⚠ " + err.message;
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+});
+$("copyTranscript").addEventListener("click", async () => {
+  await navigator.clipboard.writeText(transcriptFileText());
+  $("saveStatus").textContent = "Transcript copied. Paste it into Claude Code.";
+});
+
+// ---------- import notes made by Claude Code ----------
+$("importBtn").addEventListener("click", () => {
+  const raw = $("importBox").value;
+  const start = raw.indexOf("{"), end = raw.lastIndexOf("}");
+  try {
+    if (start < 0 || end < start) throw new Error("no JSON found");
+    const n = JSON.parse(raw.slice(start, end + 1));
+    state.notes = {
+      title: String(n.title || ""),
+      summary: String(n.summary || ""),
+      key_points: Array.isArray(n.key_points) ? n.key_points.map(String) : [],
+      todos: (Array.isArray(n.todos) ? n.todos : []).map((t) => ({
+        task: String(t.task || ""), owner: String(t.owner || ""), due: String(t.due || ""), done: !!t.done,
+      })),
+    };
+    saveNotes();
+    renderNotes();
+    $("importBox").value = "";
+    $("genStatus").textContent = `Imported: ${state.notes.todos.length} to-do(s).`;
+  } catch (err) {
+    $("genStatus").textContent = "⚠ Couldn't read that. Paste the whole JSON block Claude gave you (" + err.message + ").";
+  }
 });
 
 // ---------- notes & to-dos ----------

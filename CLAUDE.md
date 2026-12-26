@@ -2,6 +2,18 @@
 
 Guidance for Claude Code when working in this repository.
 
+## Making notes from a call (no-API-key mode)
+The user runs the extension without an API key: it saves call transcripts to `%USERPROFILE%\Downloads\CallNotesBot\transcript-YYYY-MM-DD-HHMM.txt`. When the user says something like "make notes from my last call":
+
+1. Read the newest `transcript-*.txt` in that folder, or the file or pasted text the user names.
+2. Write the notes: a short **title**, a 3-5 sentence **summary**, **key points/decisions**, and a **to-do list** where each item has a task, an owner (or empty) and a due date as said (or empty). Use only what the transcript supports. Fix obvious speech-recognition errors but don't invent names, dates or tasks.
+3. Save a readable copy next to the transcript as `notes-<same timestamp>.md`.
+4. In the reply, show the notes, then give one JSON block for the extension's **Import notes** box in exactly this shape:
+   `{"title": "", "summary": "", "key_points": [""], "todos": [{"task": "", "owner": "", "due": ""}]}`
+5. If the user names recipients, also give a Gmail compose link (`https://mail.google.com/mail/?view=cm&fs=1&to=…&su=…&body=…`, URL-encoded) so they can send it with one click. Never send email yourself.
+
+Follow-up questions about the call ("what did X agree to?") are answered from the same transcript file.
+
 ## What this is
 A Manifest V3 Chrome extension ("Call Notes Bot"): a side-panel chatbot that transcribes calls, uses the Claude API to produce notes and a to-do list, and emails the result. There is no backend: everything runs in the extension.
 

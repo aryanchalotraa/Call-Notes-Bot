@@ -46,3 +46,5 @@ fieldset.email { border: 1px solid var(--line); border-radius: 6px; display: fle
 .chat-input { display: flex; gap: 6px; align-items: flex-end; }
 details summary { cursor: pointer; color: var(--muted); font-size: 12px; }
 details[open] { display: flex; flex-direction: column; gap: 6px; }
+.local-box { display: flex; flex-direction: column; gap: 6px; border: 1px dashed var(--line); border-radius: 6px; padding: 8px; }
+.local-box[hidden], [hidden] { display: none !important; }

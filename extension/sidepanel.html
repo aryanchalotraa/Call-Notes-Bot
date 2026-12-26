@@ -34,12 +34,22 @@
       <button id="clearBtn" class="danger">Clear transcript</button>
       <button id="toNotes" class="primary">Make notes →</button>
     </div>
+    <div class="row wrap">
+      <button id="saveTranscript" title="Saves to Downloads/CallNotesBot/ so Claude Code can read it">💾 Save transcript for Claude</button>
+      <button id="copyTranscript">Copy transcript</button>
+    </div>
+    <p id="saveStatus" class="muted"></p>
   </section>
 
   <!-- NOTES -->
   <section id="tab-notes" class="tab">
-    <div class="row">
+    <div class="row" id="apiGen">
       <button id="genBtn" class="primary">✨ Generate notes &amp; to-dos</button>
+    </div>
+    <div id="localGen" class="local-box" hidden>
+      <p class="muted"><b>No-API-key mode.</b> 1) On the Record tab, click <b>Save transcript for Claude</b>. 2) In Claude Code, say <i>“make notes from my last call”</i>. 3) Paste the JSON Claude gives you here.</p>
+      <textarea id="importBox" rows="4" placeholder='Paste the notes JSON from Claude here: {"title": …}'></textarea>
+      <button id="importBtn" class="primary">Import notes</button>
     </div>
     <p id="genStatus" class="muted"></p>
     <label>Title <input id="noteTitle" type="text" /></label>
@@ -66,6 +76,7 @@
 
   <!-- CHAT -->
   <section id="tab-chat" class="tab">
+    <p id="chatLocalNote" class="muted" hidden>Chat needs an API key. In no-key mode, ask your questions in Claude Code instead: it can read the saved transcript.</p>
     <div id="chatLog" class="chat"></div>
     <form id="chatForm" class="chat-input">
       <textarea id="chatInput" rows="2" placeholder="Ask about the call… e.g. “What did Priya commit to?”"></textarea>

@@ -1,5 +1,5 @@
-const fields = ["apiKey", "model", "lang", "defaultTo"];
-const defaults = { apiKey: "", model: "claude-opus-5-5", lang: "en-US", defaultTo: "" };
+const fields = ["engine", "apiKey", "model", "lang", "defaultTo"];
+const defaults = { engine: "local", apiKey: "", model: "claude-opus-5-5", lang: "en-US", defaultTo: "" };
 
 chrome.storage.local.get(defaults, (s) => {
   fields.forEach((f) => (document.getElementById(f).value = s[f]));

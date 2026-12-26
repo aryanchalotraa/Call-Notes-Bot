@@ -15,7 +15,14 @@
 <body>
   <h1>Call Notes Bot settings</h1>
 
-  <label for="apiKey">Anthropic API key</label>
+  <label for="engine">How notes are made</label>
+  <select id="engine">
+    <option value="local">Claude Code on this computer (no API key)</option>
+    <option value="api">Anthropic API key (automatic, in the extension)</option>
+  </select>
+  <small>No-API-key mode saves the transcript to Downloads/CallNotesBot/; ask Claude Code to make the notes, then paste them back.</small>
+
+  <label for="apiKey">Anthropic API key (only for API mode)</label>
   <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-…" />
   <small>Create one at console.anthropic.com. It is stored only in this browser and sent only to api.anthropic.com.</small>
 

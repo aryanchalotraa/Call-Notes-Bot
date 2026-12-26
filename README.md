@@ -7,6 +7,13 @@ A chatbot that sits in Chrome's side panel during your calls. It:
 3. **Emails them**: send directly through the Gmail API, open a pre-filled Gmail compose window, open your mail app, or copy to the clipboard.
 4. **Answers questions in chat** about the call, e.g. "What did Priya commit to?" or "Draft a follow-up email".
 
+## Two ways to make the notes
+
+| Mode | Needs | How it works |
+|---|---|---|
+| **Claude Code (default, no API key)** | Claude Code on your computer | Click **💾 Save transcript for Claude** to save the transcript to `Downloads/CallNotesBot/`. In Claude Code, opened in this folder, say *"make notes from my last call"*. Claude writes the notes and to-dos and gives you a JSON block: paste it into **Import notes** in the extension, then email it. |
+| **API key** | An Anthropic API key | Choose it in ⚙ Settings. Notes are generated in one click, and the Chat tab works inside the extension. |
+
 ## Install
 
 ```bash
@@ -16,7 +23,7 @@ npm run build        # bundles src/ into extension/dist/
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Click **Load unpacked** and select the `extension/` folder.
-3. Click the extension icon to open the side panel, then click ⚙ and paste your **Anthropic API key** (from [console.anthropic.com](https://console.anthropic.com)).
+3. Click the extension icon to open the side panel. No-key mode is the default. To use an API key instead, click ⚙ and paste it.
 
 After you change code in `src/`, run `npm run build` again and click ↻ on the extension card. `npm run watch` rebuilds automatically.
 
