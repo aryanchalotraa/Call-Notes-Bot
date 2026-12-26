@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Call Notes Bot</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header>
+    <h1>Call Notes Bot</h1>
+    <button id="openOptions" class="icon" title="Settings">⚙</button>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="record" class="active">Record</button>
+    <button data-tab="notes">Notes &amp; To-dos</button>
+    <button data-tab="chat">Chat</button>
+  </nav>
+
+  <!-- RECORD -->
+  <section id="tab-record" class="tab active">
+    <div class="row">
+      <button id="micBtn" class="primary">● Start mic</button>
+      <label class="toggle"><input type="checkbox" id="meetToggle" /> Google Meet captions</label>
+    </div>
+    <p id="recStatus" class="muted">Idle.</p>
+    <div id="transcript" class="transcript" aria-live="polite"></div>
+    <details>
+      <summary>Paste a transcript instead</summary>
+      <textarea id="pasteBox" rows="5" placeholder="Paste a transcript from Zoom, Teams, etc."></textarea>
+      <button id="pasteAdd">Add to transcript</button>
+    </details>
+    <div class="row">
+      <button id="clearBtn" class="danger">Clear transcript</button>
+      <button id="toNotes" class="primary">Make notes →</button>
+    </div>
+  </section>
+
+  <!-- NOTES -->
+  <section id="tab-notes" class="tab">
+    <div class="row">
+      <button id="genBtn" class="primary">✨ Generate notes &amp; to-dos</button>
+    </div>
+    <p id="genStatus" class="muted"></p>
+    <label>Title <input id="noteTitle" type="text" /></label>
+    <label>Summary <textarea id="noteSummary" rows="4"></textarea></label>
+    <label>Key points / decisions <textarea id="noteKeyPoints" rows="5"></textarea></label>
+    <div class="todo-head">
+      <strong>To-do list</strong>
+      <button id="addTodo" class="small">+ Add</button>
+    </div>
+    <ul id="todoList" class="todos"></ul>
+
+    <fieldset class="email">
+      <legend>Send by email</legend>
+      <label>To (comma separated) <input id="emailTo" type="text" placeholder="me@example.com, team@example.com" /></label>
+      <div class="row wrap">
+        <button id="sendGmailApi" class="primary" title="Sends directly with the Gmail API (needs OAuth setup)">Send now (Gmail API)</button>
+        <button id="openGmail">Open in Gmail</button>
+        <button id="openMailto">Open mail app</button>
+        <button id="copyEmail">Copy</button>
+      </div>
+      <p id="emailStatus" class="muted"></p>
+    </fieldset>
+  </section>
+
+  <!-- CHAT -->
+  <section id="tab-chat" class="tab">
+    <div id="chatLog" class="chat"></div>
+    <form id="chatForm" class="chat-input">
+      <textarea id="chatInput" rows="2" placeholder="Ask about the call… e.g. “What did Priya commit to?”"></textarea>
+      <button class="primary" type="submit">Send</button>
+    </form>
+  </section>
+
+  <script src="dist/sidepanel.js"></script>
+</body>
+</html>

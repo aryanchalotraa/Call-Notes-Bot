@@ -1,0 +1,18 @@
+{
+  "name": "call-notes-bot",
+  "version": "1.0.0",
+  "description": "Chrome extension: call transcription, Claude notes + to-dos, email",
+  "scripts": {
+    "build": "esbuild src/sidepanel.js --bundle --format=iife --target=chrome120 --minify --outfile=extension/dist/sidepanel.js",
+    "watch": "npm run build -- --watch",
+    "icons": "node scripts/make-icons.mjs",
+    "zip": "npm run build && cd extension && tar -a -c -f ../call-notes-bot.zip *"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "private": true
+}

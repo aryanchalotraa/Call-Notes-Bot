@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Allow microphone – Call Notes Bot</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; max-width: 520px; margin: 60px auto; padding: 0 16px; }
+    button { font: inherit; padding: 8px 16px; border-radius: 6px; border: 0; background: #c2410c; color: #fff; cursor: pointer; }
+    #status { margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <h1>Allow microphone access</h1>
+  <p>Call Notes Bot transcribes your call with Chrome's speech recognition. Chrome needs your permission once to use the microphone.</p>
+  <button id="allow">Allow microphone</button>
+  <p id="status"></p>
+  <script src="permission.js"></script>
+</body>
+</html>
